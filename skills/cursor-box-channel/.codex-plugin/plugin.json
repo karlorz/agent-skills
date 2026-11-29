@@ -1,6 +1,6 @@
 {
   "name": "cursor-box-channel",
-  "version": "0.3.20",
+  "version": "0.3.21",
   "description": "Attended HTTP Streamable MCP at https://channel.termolo.com/mcp, plus an optional read-only audit wrapper for https://channel.termolo.com/console.",
   "author": {
     "name": "karlorz"
@@ -15,10 +15,11 @@
     "codex"
   ],
   "skills": "./skills/",
+  "mcpServers": "./codex-mcp.json",
   "interface": {
     "displayName": "Cursor Box Channel",
     "shortDescription": "Attended HTTP MCP plus audit console",
-    "longDescription": "Hosted cursor-box-channel HTTP Streamable MCP for ask, list_replies, heartbeat, claim, and reply, plus an optional Cloudflare Access console at https://channel.termolo.com/console. This Codex overlay omits mcpServers so ChatGPT GitHub import is not Desktop only. Live ChatGPT tools use Create MCP plugin; hosted /mcp stays Origin Bearer. Desktop Cursor/Claude/Grok keep mcp.json and CURSOR_BOX_MCP_TOKEN.",
+    "longDescription": "Hosted cursor-box-channel HTTP Streamable MCP for ask, list_replies, heartbeat, claim, and reply, plus an optional Cloudflare Access console at https://channel.termolo.com/console. Codex connects natively to https://channel.termolo.com/mcp with bearer_token_env_var: CURSOR_BOX_MCP_TOKEN; export the token before launching Codex and start a fresh session after changing it. The endpoint is fixed. ChatGPT web needs a separate Create MCP plugin connection with OAuth. Import cursor-box-channel-web for ChatGPT web skills; this native package may be labeled desktop-only. A person migrates the installed web card and verifies its label in a fresh chat. Hosted /mcp stays Origin Bearer. Desktop Cursor/Claude/Grok keep their own MCP config.",
     "developerName": "karlorz",
     "category": "Productivity",
     "capabilities": [

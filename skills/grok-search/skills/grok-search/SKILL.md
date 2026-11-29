@@ -1,6 +1,6 @@
 ---
 name: grok-search
-description: This skill should be used when the user needs live web search, current docs, page fetch, or site mapping via grok-search; use native MCP, a vaulted helper, or standalone CLI.
+description: This skill should be used when grok-search needs native MCP, a vaulted helper, or CLI.
 ---
 
 # Grok Search

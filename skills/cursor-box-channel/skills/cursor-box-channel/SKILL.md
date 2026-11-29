@@ -1,6 +1,6 @@
 ---
 name: cursor-box-channel
-description: "This skill should be used when an agent needs cursor-box-channel MCP asks or replies, Mac Leaf chat via Ego Lite or Chrome :9222, or the read-only audit console."
+description: "This skill should be used when cursor-box-channel needs native MCP, Mac Leaf chat, or audit."
 ---
 
 # Cursor Box Channel
@@ -11,7 +11,7 @@ Marketplace MCP is HTTP only. Do not start a local stdio daemon or grok CLI wrap
 
 ## First-run
 
-- Plugin client variable: `CURSOR_BOX_MCP_TOKEN` (Cursor: Plugins → Configure). Claude/Grok need the same bearer. Codex overlay omits mcpServers; ChatGPT import is skills-available.
+- Plugin client variable: `CURSOR_BOX_MCP_TOKEN` (Cursor: Plugins → Configure). Claude/Grok need the same bearer. Codex reads `codex-mcp.json` with `bearer_token_env_var`; export the token before launch and start a fresh session after a change. ChatGPT uses the separate `cursor-box-channel-web` skills-available package; this native card may be desktop-only. See the package README for attended migration and the unverified web import label.
 - Sidecar env: `MCP_HTTP_TOKEN`; plugin env: `CURSOR_BOX_MCP_TOKEN`. Both use the same bearer.
 - Origin Bearer is required on `/mcp`. Installed `.mcp.json` sends `Authorization: Bearer ${CURSOR_BOX_MCP_TOKEN}`. A 401 is a handshake failure or missing token; report it and stop. Grok skips OAuth when that header is present.
 - Operator browser vs this-host loopback: headed vs headless is not the discriminator (`DISPLAY`, VNC). `SSH_CONNECTION` / `SSH_TTY` is a hint. If `check_readiness.py` `warnings` contain `headless_oauth_loopback`, export `CURSOR_BOX_MCP_TOKEN` and do not finish a login link on another machine. If `warnings` contain `leftover_stdio_config`, `~/.grok/config.toml` `[mcp_servers.cursor-box-channel]` still has stdio `command=` and shadows marketplace HTTP; Grok `/mcps` `i` auth is HTTP/SSE only. Do not write `config.toml`.

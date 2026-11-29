@@ -221,6 +221,18 @@
       "category": "Development"
     },
     {
+      "name": "grok-search-web",
+      "source": {
+        "source": "local",
+        "path": "./skills/grok-search-web"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Research"
+    },
+    {
       "name": "fleet-board-burn",
       "source": {
         "source": "local",
@@ -243,6 +255,18 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Development"
+    },
+    {
+      "name": "cursor-box-channel-web",
+      "source": {
+        "source": "local",
+        "path": "./skills/cursor-box-channel-web"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
     },
     {
       "name": "cursor-github-marketplace-repin",

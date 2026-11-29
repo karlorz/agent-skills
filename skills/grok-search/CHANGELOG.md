@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.34] - 2026-11-29
+
+### Fixed
+- Add `codex-mcp.json` with native Codex HTTP fields (`type: http`, fixed production URL, `bearer_token_env_var: GROK_SEARCH_MCP_TOKEN`) and point `.codex-plugin/plugin.json` `mcpServers` at it. Codex 0.164 otherwise reads the shared `.mcp.json`, where `${GROK_SEARCH_MCP_URL:-...}` is not expanded and the Claude-style header is not native. Claude/Grok `.mcp.json` and Cursor `mcp.json` are unchanged.
+
+### Changed
+- Document Codex native env auth, the fixed endpoint, and the fresh-session requirement; point ChatGPT web imports at the separate `grok-search-web` skills-only package and retain the Create MCP plugin OAuth requirement. Native imports may be desktop-only; attended migration and actual web import checks remain required.
+- Shorten the native skill description to reserve catalog budget for the distinct web skill.
+
 ## [0.1.33] - 2026-10-26
 
 ### Changed

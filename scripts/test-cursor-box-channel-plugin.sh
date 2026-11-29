@@ -21,6 +21,7 @@ readme_path = root / "README.md"
 manifest_path = root / ".claude-plugin" / "plugin.json"
 cursor_manifest_path = root / ".cursor-plugin" / "plugin.json"
 codex_manifest_path = root / ".codex-plugin" / "plugin.json"
+codex_mcp_path = root / "codex-mcp.json"
 example_path = root / "cursor-cli-mcp.example.json"
 changelog_path = root / "CHANGELOG.md"
 cursor_marketplace_path = repo_root / ".cursor-plugin" / "marketplace.json"
@@ -37,6 +38,7 @@ for path in (
     manifest_path,
     cursor_manifest_path,
     codex_manifest_path,
+    codex_mcp_path,
     example_path,
     changelog_path,
     cursor_marketplace_path,
@@ -66,6 +68,8 @@ if server.get("url") != expected_shared_url:
 headers = server.get("headers")
 if not isinstance(headers, dict) or headers.get("Authorization") != expected_bearer:
     raise SystemExit(f"{mcp_path}: headers.Authorization must be exactly {expected_bearer}")
+if "bearer_token_env_var" in texts[mcp_path]:
+    raise SystemExit(f"{mcp_path}: shared Claude/Grok config must keep header auth, not Codex fields")
 for forbidden in ("command", "args", "env"):
     if forbidden in server:
         raise SystemExit(f"{mcp_path}: server must not contain {forbidden!r}")
@@ -82,6 +86,8 @@ if cursor_server.get("url") != production_url:
     raise SystemExit(f"{cursor_mcp_path}: must pin {production_url}")
 if (cursor_server.get("headers") or {}).get("Authorization") != expected_bearer:
     raise SystemExit(f"{cursor_mcp_path}: must interpolate CURSOR_BOX_MCP_TOKEN")
+if "bearer_token_env_var" in texts[cursor_mcp_path]:
+    raise SystemExit(f"{cursor_mcp_path}: Cursor-native config must keep header auth, not Codex fields")
 for forbidden in ("command", "args", "env"):
     if forbidden in cursor_server:
         raise SystemExit(f"{cursor_mcp_path}: server must not contain {forbidden!r}")
@@ -110,8 +116,8 @@ claude_manifest = json.loads(texts[manifest_path])
 cursor_manifest = json.loads(texts[cursor_manifest_path])
 codex_manifest = json.loads(texts[codex_manifest_path])
 expected_version = claude_manifest.get("version")
-if expected_version != "0.3.20":
-    raise SystemExit(f"{manifest_path}: version must be 0.3.20")
+if expected_version != "0.3.21":
+    raise SystemExit(f"{manifest_path}: version must be 0.3.21")
 if cursor_manifest.get("version") != expected_version:
     raise SystemExit(f"{cursor_manifest_path}: version must match Claude manifest")
 if codex_manifest.get("version") != expected_version:
@@ -145,25 +151,49 @@ properties = variables.get("properties")
 if not isinstance(properties, dict) or "CURSOR_BOX_MCP_TOKEN" not in properties:
     raise SystemExit(f"{cursor_manifest_path}: token variable property missing")
 
-# ChatGPT GitHub import reads this overlay. mcpServers marks the card Desktop only.
-if "mcpServers" in codex_manifest:
+# Codex reads mcpServers natively; the manifest points at the dedicated Codex file.
+if codex_manifest.get("mcpServers") != "./codex-mcp.json":
+    raise SystemExit(f"{codex_manifest_path}: mcpServers must point to ./codex-mcp.json")
+inline_native = {"type", "url", "headers", "bearer_token_env_var"} & set(codex_manifest)
+if inline_native:
     raise SystemExit(
-        f"{codex_manifest_path}: omit mcpServers so ChatGPT GitHub import is not Desktop only"
+        f"{codex_manifest_path}: native fields belong in codex-mcp.json, not the manifest: "
+        f"{sorted(inline_native)}"
     )
-if "bearer_token_env_var" in texts[codex_manifest_path]:
-    raise SystemExit(f"{codex_manifest_path}: omit bearer_token_env_var with mcpServers")
 codex_interface = codex_manifest.get("interface")
 if not isinstance(codex_interface, dict):
     raise SystemExit(f"{codex_manifest_path}: interface must be an object")
 if codex_interface.get("displayName") != "Cursor Box Channel":
     raise SystemExit(f"{codex_manifest_path}: interface.displayName must be Cursor Box Channel")
 long_desc = codex_interface.get("longDescription", "")
-if "CURSOR_BOX_MCP_TOKEN" not in long_desc:
-    raise SystemExit(f"{codex_manifest_path}: longDescription must name CURSOR_BOX_MCP_TOKEN")
-if "mcpServers" not in long_desc:
-    raise SystemExit(f"{codex_manifest_path}: longDescription must say the overlay omits mcpServers")
-if "Create MCP plugin" not in long_desc:
-    raise SystemExit(f"{codex_manifest_path}: longDescription must keep ChatGPT Create MCP plugin")
+for required in (
+    "CURSOR_BOX_MCP_TOKEN",
+    "bearer_token_env_var",
+    production_url,
+    "fresh session",
+    "Create MCP plugin",
+    "OAuth",
+    "desktop-only",
+):
+    if required not in long_desc:
+        raise SystemExit(f"{codex_manifest_path}: longDescription must mention {required!r}")
+if "omits mcpServers" in long_desc or "auto-wire" in long_desc:
+    raise SystemExit(
+        f"{codex_manifest_path}: longDescription must not claim mcpServers is omitted or MCP is not wired"
+    )
+
+codex_mcp = json.loads(texts[codex_mcp_path])
+expected_codex_mcp = {
+    "mcpServers": {
+        "cursor-box-channel": {
+            "type": "http",
+            "url": production_url,
+            "bearer_token_env_var": "CURSOR_BOX_MCP_TOKEN",
+        }
+    }
+}
+if codex_mcp != expected_codex_mcp:
+    raise SystemExit(f"{codex_mcp_path}: expected native HTTP configuration {expected_codex_mcp}")
 
 # 5. CHANGELOG
 changelog_text = texts[changelog_path]
@@ -313,10 +343,18 @@ if "operator browser" not in body.lower():
     raise SystemExit(f"{skill_path}: must frame operator browser vs this-host loopback")
 if "headed vs headless is not the discriminator" not in body.lower():
     raise SystemExit(f"{skill_path}: must state headed vs headless is not the discriminator")
-if "omits mcpServers" not in body:
-    raise SystemExit(f"{skill_path}: must say Codex overlay omits mcpServers")
+if "codex-mcp.json" not in body or "bearer_token_env_var" not in body:
+    raise SystemExit(f"{skill_path}: must document Codex codex-mcp.json bearer_token_env_var")
+if "fresh session" not in body:
+    raise SystemExit(f"{skill_path}: must require a fresh Codex session after a token change")
+if "omits mcpServers" in body or "does not auto-wire" in body:
+    raise SystemExit(
+        f"{skill_path}: must not claim the Codex overlay omits mcpServers or does not auto-wire"
+    )
 if "skills-available" not in body:
     raise SystemExit(f"{skill_path}: must say ChatGPT GitHub import is skills-available")
+if "desktop-only" not in body:
+    raise SystemExit(f"{skill_path}: must note the possible desktop-only GitHub import label")
 if len(skill_text.split()) > 1500:
     raise SystemExit(f"{skill_path}: too long ({len(skill_text.split())} words > 1500)")
 
@@ -356,14 +394,20 @@ if "still shadows" not in readme_text:
     raise SystemExit(f"{readme_path}: must state leftover stdio command= still shadows marketplace HTTP")
 if "never writes `config.toml`" not in readme_text and "never writes config.toml" not in readme_text:
     raise SystemExit(f"{readme_path}: must state the probe never writes config.toml")
-if "omits `mcpServers`" not in readme_text:
-    raise SystemExit(f"{readme_path}: must say Codex overlay omits mcpServers")
+if "codex-mcp.json" not in readme_text or "bearer_token_env_var" not in readme_text:
+    raise SystemExit(f"{readme_path}: must document Codex codex-mcp.json bearer_token_env_var")
+if "fresh session" not in readme_text:
+    raise SystemExit(f"{readme_path}: must require a fresh Codex session after a token change")
+if "omits `mcpServers`" in readme_text or "does not auto-wire MCP" in readme_text:
+    raise SystemExit(
+        f"{readme_path}: must not claim the Codex overlay omits mcpServers or does not auto-wire"
+    )
 if "skills-available" not in readme_text:
     raise SystemExit(f"{readme_path}: must say ChatGPT GitHub import is skills-available")
 if "Create MCP plugin" not in readme_text:
     raise SystemExit(f"{readme_path}: must mention ChatGPT Create MCP plugin")
-if "does not auto-wire MCP" not in readme_text:
-    raise SystemExit(f"{readme_path}: must say Codex desktop does not auto-wire MCP")
+if "desktop-only" not in readme_text:
+    raise SystemExit(f"{readme_path}: must note the possible desktop-only GitHub import label")
 
 # 8. Cursor catalog + KEEP list
 cursor_marketplace = json.loads(texts[cursor_marketplace_path])
@@ -403,6 +447,7 @@ blob = "".join(
         manifest_path,
         cursor_manifest_path,
         codex_manifest_path,
+        codex_mcp_path,
         mcp_path,
         cursor_mcp_path,
         skill_path,

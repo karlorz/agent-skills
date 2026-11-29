@@ -1,0 +1,29 @@
+{
+  "name": "grok-search-web",
+  "version": "0.1.0",
+  "description": "ChatGPT web research skills for an independently authorized hosted Grok Search connector.",
+  "author": {
+    "name": "karlorz"
+  },
+  "repository": "https://github.com/karlorz/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "chatgpt",
+    "web",
+    "skills-only",
+    "grok-search",
+    "codex"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Grok Search Web",
+    "shortDescription": "Web research through an authorized hosted connector",
+    "longDescription": "Skills-only package for ChatGPT web. Use only hosted Grok Search tools already advertised and authorized in the conversation; importing this package does not grant service access. If the connector is absent, the operator provisions a compatible hosted connector outside chat and completes OAuth separately. Production URL: https://search.karldigi.dev/mcp. No connector configuration or executable content ships in this package.",
+    "developerName": "karlorz",
+    "category": "Research",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": "Search the web and cite the hosted connector sources."
+  }
+}

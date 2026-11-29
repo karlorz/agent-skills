@@ -1517,6 +1517,7 @@ run_ci_workflow_contract_checks() {
     "bash skills/brainstorming/scripts/test-visual-companion.sh"
 }
 run_ci_workflow_contract_checks
+python3 "$ROOT/scripts/test-web-connector-packages.py"
 
 node "$ROOT/scripts/check-plugin-release-drift.js" --repo "$ROOT" --skill dev-loop
 bash "$ROOT/scripts/test-plugin-release-drift.sh"

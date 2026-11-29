@@ -19,6 +19,7 @@ skill_path = root / "skills" / "grok-search" / "SKILL.md"
 readme_path = root / "README.md"
 manifest_path = root / ".claude-plugin" / "plugin.json"
 codex_manifest_path = root / ".codex-plugin" / "plugin.json"
+codex_mcp_path = root / "codex-mcp.json"
 example_path = root / "cursor-cli-mcp.example.json"
 changelog_path = root / "CHANGELOG.md"
 hooks_path = root / "claude-hooks" / "hooks.json"
@@ -29,7 +30,6 @@ cursor_mcp_path = root / "mcp.json"
 cursor_marketplace_path = repo_root / ".cursor-plugin" / "marketplace.json"
 claude_marketplace_path = repo_root / ".claude-plugin" / "marketplace.json"
 agents_marketplace_path = repo_root / ".agents" / "plugins" / "marketplace.json"
-grok_search_web_path = repo_root / "skills" / "grok-search-web"
 cli_wrapper_path = root / "scripts" / "grok-search.cjs"
 nested_cli_path = root / "skills" / "grok-search" / "scripts" / "grok-search.cjs"
 toqr_lib_path = root / "skills" / "grok-search" / "scripts" / "lib" / "toqr.cjs"
@@ -50,9 +50,7 @@ for legacy_script in ("run-grok-search.sh", "migrate-from-user-mcp.py"):
 if legacy_cursor_hook_path.exists():
     raise SystemExit(f"{legacy_cursor_hook_path}: Cursor must not auto-discover Claude hook format")
 
-# grok-search-web directory must be absent and not named in either marketplace json
-if grok_search_web_path.exists():
-    raise SystemExit(f"{grok_search_web_path}: grok-search-web must be deleted")
+# Separate web skills-only packages are checked by test-web-connector-packages.py.
 
 texts = {}
 for path in (
@@ -61,6 +59,7 @@ for path in (
     readme_path,
     manifest_path,
     codex_manifest_path,
+    codex_mcp_path,
     example_path,
     changelog_path,
     hooks_path,
@@ -83,11 +82,6 @@ for path in (
     except FileNotFoundError:
         raise SystemExit(f"missing {path}") from None
 
-if "grok-search-web" in texts[claude_marketplace_path]:
-    raise SystemExit(f"{claude_marketplace_path}: must not contain grok-search-web")
-if "grok-search-web" in texts[agents_marketplace_path]:
-    raise SystemExit(f"{agents_marketplace_path}: must not contain grok-search-web")
-
 # 2. Plugin .mcp.json contract: env-backed Authorization header
 data = json.loads(texts[mcp_path])
 servers = data.get("mcpServers")
@@ -106,6 +100,8 @@ if server.get("url") != expected_shared_url:
 headers = server.get("headers")
 if not isinstance(headers, dict) or headers.get("Authorization") != expected_bearer:
     raise SystemExit(f"{mcp_path}: headers.Authorization must be exactly {expected_bearer}")
+if "bearer_token_env_var" in texts[mcp_path]:
+    raise SystemExit(f"{mcp_path}: shared Claude/Grok config must keep header auth, not Codex fields")
 
 for forbidden in ("command", "args", "env"):
     if forbidden in server:
@@ -130,7 +126,7 @@ for forbidden in ("command", "args", "env"):
         raise SystemExit(f"{example_path}: server must not contain {forbidden!r}")
 
 # 4. Claude/Grok JSON must avoid preview endpoints and CF credentials.
-for json_path in (mcp_path, example_path, manifest_path, codex_manifest_path):
+for json_path in (mcp_path, example_path, manifest_path, codex_manifest_path, codex_mcp_path):
     json_text = texts[json_path]
     if "100.76.134.104" in json_text:
         raise SystemExit(f"{json_path}: must not contain hardcoded IP 100.76.134.104")
@@ -143,7 +139,7 @@ for json_path in (mcp_path, example_path, manifest_path, codex_manifest_path):
 # Manifest version checks
 claude_manifest = json.loads(texts[manifest_path])
 cursor_manifest = json.loads(texts[cursor_manifest_path])
-expected_version = "0.1.33"
+expected_version = "0.1.34"
 if claude_manifest.get("version") != expected_version:
     raise SystemExit(f"{manifest_path}: version must be {expected_version}")
 if cursor_manifest.get("version") != expected_version:
@@ -187,6 +183,8 @@ if cursor_server.get("url") != production_url:
 cursor_headers = cursor_server.get("headers")
 if not isinstance(cursor_headers, dict) or cursor_headers.get("Authorization") != expected_bearer:
     raise SystemExit(f"{cursor_mcp_path}: headers.Authorization must be exactly {expected_bearer}")
+if "bearer_token_env_var" in texts[cursor_mcp_path]:
+    raise SystemExit(f"{cursor_mcp_path}: Cursor-native config must keep header auth, not Codex fields")
 for forbidden in ("grok-search-http", "CF-Access-Client-Id", "CF-Access-Client-Secret"):
     if forbidden in texts[cursor_manifest_path] or forbidden in texts[cursor_mcp_path]:
         raise SystemExit(f"Cursor-native package must not contain {forbidden}")
@@ -203,14 +201,12 @@ if not cursor_entry:
 if cursor_entry.get("source") != "skills/grok-search":
     raise SystemExit(f"{cursor_marketplace_path}: grok-search source must be skills/grok-search")
 
-# 5. Codex overlay: ChatGPT GitHub import reads this file. mcpServers marks the card Desktop only.
+# 5. Codex-native package: manifest points at codex-mcp.json, which uses native fields.
 codex_manifest = json.loads(texts[codex_manifest_path])
 if codex_manifest.get("version") != expected_version:
     raise SystemExit(f"{codex_manifest_path}: version must be {expected_version}")
-if "mcpServers" in codex_manifest:
-    raise SystemExit(
-        f"{codex_manifest_path}: omit mcpServers so ChatGPT GitHub import is not Desktop only"
-    )
+if codex_manifest.get("mcpServers") != "./codex-mcp.json":
+    raise SystemExit(f"{codex_manifest_path}: mcpServers must point to ./codex-mcp.json")
 if "hooks" in codex_manifest:
     raise SystemExit(f"{codex_manifest_path}: Codex manifest must not expose Claude hooks")
 if "apps" in codex_manifest or ".app.json" in str(codex_manifest):
@@ -223,12 +219,33 @@ if codex_interface.get("displayName") != "Grok Search":
 if codex_interface.get("category") != "Research":
     raise SystemExit(f"{codex_manifest_path}: interface.category must be Research")
 long_desc = codex_interface.get("longDescription", "")
-if "GROK_SEARCH_MCP_TOKEN" not in long_desc:
-    raise SystemExit(f"{codex_manifest_path}: longDescription must name GROK_SEARCH_MCP_TOKEN")
-if "OAuth" not in long_desc:
-    raise SystemExit(f"{codex_manifest_path}: longDescription must keep ChatGPT/Doubao MCP OAuth")
-if "mcpServers" not in long_desc:
-    raise SystemExit(f"{codex_manifest_path}: longDescription must say the overlay omits mcpServers")
+for required in (
+    "bearer_token_env_var",
+    "GROK_SEARCH_MCP_TOKEN",
+    production_url,
+    "fresh session",
+    "Create MCP plugin",
+    "desktop-only",
+):
+    if required not in long_desc:
+        raise SystemExit(f"{codex_manifest_path}: longDescription must mention {required!r}")
+if "omits mcpServers" in long_desc or "auto-wire" in long_desc:
+    raise SystemExit(
+        f"{codex_manifest_path}: longDescription must not claim mcpServers is omitted or MCP is not wired"
+    )
+
+codex_mcp = json.loads(texts[codex_mcp_path])
+expected_codex_mcp = {
+    "mcpServers": {
+        "grok-search": {
+            "type": "http",
+            "url": production_url,
+            "bearer_token_env_var": "GROK_SEARCH_MCP_TOKEN",
+        }
+    }
+}
+if codex_mcp != expected_codex_mcp:
+    raise SystemExit(f"{codex_mcp_path}: expected native HTTP configuration {expected_codex_mcp}")
 
 # 6. Root Claude marketplace entry for grok-search
 claude_market = json.loads(texts[claude_marketplace_path])
@@ -388,7 +405,7 @@ if "https://chatgpt.com/admin/apps" in host_body:
 if "Create App" in host_body:
     raise SystemExit(f"{first_run_path}: must use Create as a plugin / Create MCP plugin, not Create App")
 if "desktop only" not in host_body.lower() and "desktop-only" not in host_body.lower():
-    raise SystemExit(f"{first_run_path}: must warn that Codex overlay mcpServers labels the card Desktop only")
+    raise SystemExit(f"{first_run_path}: must warn that Codex mcpServers may label the card Desktop only")
 if "a chat cannot finish first-time connector setup" not in host_body.lower():
     raise SystemExit(f"{first_run_path}: must state a chat cannot finish first-time connector setup")
 if "headless_oauth_loopback" not in host_body:
@@ -398,9 +415,17 @@ if "cursor-cli-mcp.example.json" not in host_body:
 if "Bearer ${GROK_SEARCH_MCP_TOKEN}" not in host_body:
     raise SystemExit(f"{first_run_path}: must document installed plugin Bearer ${{GROK_SEARCH_MCP_TOKEN}}")
 if "bearer_token_env_var" not in host_body:
-    raise SystemExit(f"{first_run_path}: must name bearer_token_env_var as omitted from the Codex overlay")
-if "omit" not in host_body.lower() or "mcpServers" not in host_body:
-    raise SystemExit(f"{first_run_path}: must say the Codex overlay omits mcpServers")
+    raise SystemExit(f"{first_run_path}: must document Codex bearer_token_env_var")
+if "codex-mcp.json" not in host_body:
+    raise SystemExit(f"{first_run_path}: must name codex-mcp.json as the Codex-native server")
+if "does not expand" not in host_body.lower():
+    raise SystemExit(f"{first_run_path}: must state Codex does not expand ${{...}} templates")
+if "fresh codex session" not in host_body.lower():
+    raise SystemExit(f"{first_run_path}: must require a fresh Codex session after changing the token")
+if "omits mcpServers" in host_body or "does not auto-wire" in host_body:
+    raise SystemExit(
+        f"{first_run_path}: must not claim the Codex overlay omits mcpServers or does not auto-wire"
+    )
 if "skills-available" not in host_body.lower():
     raise SystemExit(f"{first_run_path}: must say GitHub marketplace import is skills-available on ChatGPT web")
 if "settings/plugins-settings" not in host_body:
@@ -477,7 +502,7 @@ if "apply in-process GROK_SEARCH_MCP_URL default" in hook_text:
 
 # 11. Secret scan
 # Host manifests must not embed a Bearer header; plugin JSON may use the env placeholder.
-for no_bearer_path in (manifest_path, codex_manifest_path, cursor_manifest_path):
+for no_bearer_path in (manifest_path, codex_manifest_path, codex_mcp_path, cursor_manifest_path):
     if "Bearer" in texts[no_bearer_path]:
         raise SystemExit(f"{no_bearer_path}: must not contain Bearer header or field")
 
@@ -486,6 +511,7 @@ blob = "".join(
     for p in (
         manifest_path,
         codex_manifest_path,
+        codex_mcp_path,
         mcp_path,
         skill_path,
         readme_path,

@@ -1,0 +1,30 @@
+{
+  "name": "cursor-box-channel-web",
+  "version": "0.1.0",
+  "description": "Attended ChatGPT web channel skills for an independently authorized compatible hosted connector.",
+  "author": {
+    "name": "karlorz"
+  },
+  "repository": "https://github.com/karlorz/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "chatgpt",
+    "web",
+    "skills-only",
+    "cursor-box-channel",
+    "codex"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Cursor Box Channel Web",
+    "shortDescription": "Attended hosted channel reads and approved replies",
+    "longDescription": "Skills-only package for ChatGPT web. Use only hosted cursor-box-channel tools already advertised and authorized in the conversation; importing this package does not grant service access. The channel is attended-only. Read-only bridge_status and list_replies are the default; ask, post_message, reply, claim, and external changes need explicit operator approval. If the connector is absent, the operator provisions a compatible hosted connector and gateway outside chat and completes OAuth separately. Hosted /mcp currently uses Origin Bearer while hosted OAuth compatibility is unverified. No connector configuration or executable content ships in this package.",
+    "developerName": "karlorz",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": "Read the attended channel status and replies."
+  }
+}

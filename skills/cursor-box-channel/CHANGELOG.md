@@ -2,6 +2,15 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [0.3.21] - 2026-11-29
+
+### Fixed
+- Add `codex-mcp.json` with native Codex HTTP fields (`type: http`, fixed production URL, `bearer_token_env_var: CURSOR_BOX_MCP_TOKEN`) and point `.codex-plugin/plugin.json` `mcpServers` at it. Codex 0.164 otherwise reads the shared `.mcp.json`, where `${CURSOR_BOX_MCP_URL:-...}` is not expanded and the Claude-style header is not native. Claude/Grok `.mcp.json` and Cursor `mcp.json` are unchanged.
+
+### Changed
+- Document Codex native env auth, the fixed endpoint, and the fresh-session requirement; point ChatGPT web imports at the separate `cursor-box-channel-web` skills-only package. Native imports may be desktop-only; attended migration, actual web import checks and compatible hosted gateway authorization remain required.
+- Shorten the native skill description to reserve catalog budget for the distinct web skill.
+
 ## [0.3.20] - 2026-10-28
 
 ### Fixed
@@ -62,8 +71,6 @@ All notable changes to this plugin will be documented in this file.
 
 ### Changed
 - Dual-path caller rule selects one writer before dispatch and requires reconciliation for a lost ask response. Leaf chat skill text stays on Mac/Cursor; the box Grok Bot workflow remains queue-wake only. A new Mac Grok session loads installed skill changes.
-
-## [Unreleased]
 
 ## [0.3.10] - 2026-09-28
 

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "cursor-box-channel": {
+      "type": "http",
+      "url": "https://channel.termolo.com/mcp",
+      "bearer_token_env_var": "CURSOR_BOX_MCP_TOKEN"
+    }
+  }
+}

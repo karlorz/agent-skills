@@ -65,6 +65,6 @@ The installed directory contains:
 - `references/muse-connector.md`
 - `references/connection-profile.json` (shared, non-secret policy)
 
-Plugin manifest files (`.claude-plugin`, `.cursor-plugin`, `.codex-plugin`, `.mcp.json`, `mcp.json`) and Claude hooks are not installed into the host skill directory.
+Plugin manifest files (`.claude-plugin`, `.cursor-plugin`, `.codex-plugin`, `.mcp.json`, `mcp.json`, `codex-mcp.json`) and Claude hooks are not installed into the host skill directory.
 
 The connection profile applies to hosted connector setup. It does not replace the CLI auth contract or upgrade CLI operator credentials into OAuth scopes. Existing CLI issuance and credential storage remain supported.

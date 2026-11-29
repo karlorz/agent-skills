@@ -339,7 +339,7 @@
       "name": "grok-search",
       "source": "./skills/grok-search",
       "description": "Thin marketplace plugin for GrokSearch: live web search, structured intent planning, source extraction, URL fetching, and site mapping via HTTP MCP.",
-      "version": "0.1.33",
+      "version": "0.1.34",
       "category": "development",
       "keywords": [
         "mcp",
@@ -348,6 +348,19 @@
         "web-search",
         "research",
         "http"
+      ]
+    },
+    {
+      "name": "grok-search-web",
+      "source": "./skills/grok-search-web",
+      "description": "ChatGPT web research skills for an independently authorized hosted Grok Search connector.",
+      "version": "0.1.0",
+      "category": "research",
+      "keywords": [
+        "chatgpt",
+        "web",
+        "skills-only",
+        "grok-search"
       ]
     },
     {
@@ -368,13 +381,26 @@
       "name": "cursor-box-channel",
       "source": "./skills/cursor-box-channel",
       "description": "Thin marketplace plugin for cursor-box-channel: attended HTTP Streamable MCP at https://channel.termolo.com/mcp, plus an optional read-only audit wrapper for https://channel.termolo.com/console.",
-      "version": "0.3.20",
+      "version": "0.3.21",
       "category": "development",
       "keywords": [
         "mcp",
         "cursor-box",
         "channel",
         "http"
+      ]
+    },
+    {
+      "name": "cursor-box-channel-web",
+      "source": "./skills/cursor-box-channel-web",
+      "description": "Attended ChatGPT web channel skills for an independently authorized compatible hosted connector.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": [
+        "chatgpt",
+        "web",
+        "skills-only",
+        "cursor-box-channel"
       ]
     },
     {

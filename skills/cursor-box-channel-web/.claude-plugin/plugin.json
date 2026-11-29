@@ -1,0 +1,16 @@
+{
+  "name": "cursor-box-channel-web",
+  "version": "0.1.0",
+  "description": "Attended ChatGPT web channel skills for an independently authorized compatible hosted connector.",
+  "author": {
+    "name": "karlorz"
+  },
+  "license": "MIT",
+  "keywords": [
+    "chatgpt",
+    "web",
+    "skills-only",
+    "cursor-box-channel"
+  ],
+  "skills": "./skills/"
+}

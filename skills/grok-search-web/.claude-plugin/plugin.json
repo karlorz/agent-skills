@@ -1,0 +1,16 @@
+{
+  "name": "grok-search-web",
+  "version": "0.1.0",
+  "description": "ChatGPT web research skills for an independently authorized hosted Grok Search connector.",
+  "author": {
+    "name": "karlorz"
+  },
+  "license": "MIT",
+  "keywords": [
+    "chatgpt",
+    "web",
+    "skills-only",
+    "grok-search"
+  ],
+  "skills": "./skills/"
+}
