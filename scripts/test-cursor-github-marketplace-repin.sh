@@ -130,7 +130,7 @@ assert_contains "SKILL.md example file" "$SKILL_BODY" \
   "keep.local.example.json"
 assert_contains "SKILL.md cursor-box cache lag" "$SKILL_BODY" \
   "cursor-box"
-assert_contains "SKILL.md KEEP cursor-box-channel" "$SKILL_BODY" \
+assert_not_contains "SKILL.md KEEP omits archived cursor-box-channel" "$SKILL_BODY" \
   "cursor-box-channel@karlorz-agent-skills"
 assert_contains "SKILL.md KEEP rempin plugin" "$SKILL_BODY" \
   "cursor-github-marketplace-repin@karlorz-agent-skills"
@@ -139,7 +139,7 @@ assert_contains "SKILL.md KEEP playwright-cli" "$SKILL_BODY" \
 [ -f "$KEEP_DEFAULT" ] || fail "Missing $KEEP_DEFAULT"
 [ -f "$RESOLVE_KEEP" ] || fail "Missing $RESOLVE_KEEP"
 KEEP_DEFAULT_BODY="$(cat "$KEEP_DEFAULT")"
-assert_contains "default KEEP cursor-box-channel" "$KEEP_DEFAULT_BODY" \
+assert_not_contains "default KEEP omits archived cursor-box-channel" "$KEEP_DEFAULT_BODY" \
   "cursor-box-channel@karlorz-agent-skills"
 assert_contains "default KEEP rempin plugin" "$KEEP_DEFAULT_BODY" \
   "cursor-github-marketplace-repin@karlorz-agent-skills"

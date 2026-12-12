@@ -62,7 +62,9 @@ export function inspectPage(prompt, page = globalThis) {
     draft: readable ? clean("value" in el ? el.value : el.innerText) : null,
     generating: !!document.querySelector(
       'button[aria-label="Stop generating"], button[aria-label="Stop response"], button[data-testid="stop-button"]',
-    ),
+    ) || Array.from(document.querySelectorAll(
+      '[role="log"] [role="status"][aria-label="Working"]',
+    )).some((status) => status.getClientRects().length > 0),
     matchingCount: users.filter(
       (user) => !el?.contains(user) && messageMatchesPrompt(user.innerText, expected),
     ).length,

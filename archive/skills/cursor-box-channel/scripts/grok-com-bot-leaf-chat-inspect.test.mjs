@@ -10,7 +10,7 @@ import {
 
 const prompt = "LIVE-TEST cursor-box-channel 0.3.14 ego-leaf: reply with the token EGOLEAF-OK-1027 then idle.";
 
-function fakePage({ href = TARGET_URL, draft = "", users = [], generating = false, insideComposer = false } = {}) {
+function fakePage({ href = TARGET_URL, draft = "", users = [], generating = false, insideComposer = false, working = false, hiddenWorking = false } = {}) {
   const composer = {
     value: draft,
     innerText: draft,
@@ -25,6 +25,9 @@ function fakePage({ href = TARGET_URL, draft = "", users = [], generating = fals
         return null;
       },
       querySelectorAll(selector) {
+        if (selector.includes('[aria-label="Working"]')) {
+          return working ? [{ getClientRects: () => hiddenWorking ? [] : [{ width: 1, height: 1 }] }] : [];
+        }
         if (!selector.includes("user-message")) return [];
         return users.map((innerText) => ({ innerText }));
       },
@@ -60,6 +63,14 @@ test("inspectPage ignores composer-contained and unrelated bubbles", () => {
   assert.equal(inspectPage(prompt, inside).matchingCount, 0);
   const other = fakePage({ draft: "", users: ["hello"] });
   assert.equal(inspectPage(prompt, other).matchingCount, 0);
+});
+
+test("inspectPage treats a visible conversation Working status as generating", () => {
+  assert.equal(inspectPage(prompt, fakePage({ working: true })).generating, true);
+});
+
+test("inspectPage ignores a hidden conversation Working status", () => {
+  assert.equal(inspectPage(prompt, fakePage({ working: true, hiddenWorking: true })).generating, false);
 });
 
 test("inspectPageExpression serializes the matcher into the page program", () => {

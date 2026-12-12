@@ -131,7 +131,7 @@ local cache. Do not copy cache dirs while `gitRef` is stale.
 | Marketplace | Default KEEP (`keep.default.json`) |
 | --- | --- |
 | `llm-wiki` | `skillwiki`, `vault-sync` |
-| `karlorz-agent-skills` | `grok-search`, `deep-research`, `cursor-box-channel`, `cursor-github-marketplace-repin`, `playwright-cli` |
+| `karlorz-agent-skills` | `grok-search`, `deep-research`, `cursor-github-marketplace-repin`, `playwright-cli` |
 
 ```bash
 # try CLI install first (may exist on a future CLI)
@@ -139,7 +139,6 @@ local cache. Do not copy cache dirs while `gitRef` is stale.
 "$AGENT" plugin install vault-sync@llm-wiki
 "$AGENT" plugin install grok-search@karlorz-agent-skills
 "$AGENT" plugin install deep-research@karlorz-agent-skills
-"$AGENT" plugin install cursor-box-channel@karlorz-agent-skills
 "$AGENT" plugin install cursor-github-marketplace-repin@karlorz-agent-skills
 "$AGENT" plugin install playwright-cli@karlorz-agent-skills
 
@@ -154,16 +153,14 @@ bash ~/.cursor/skills/cursor-github-marketplace-repin/scripts/install-keep-plugi
 `cursor-access-token` / `cursor-user`. It never prints the token. Override
 base URL with `CURSOR_DASHBOARD_BASE` only in tests.
 
-`deep-research`, `cursor-box-channel`,
-`cursor-github-marketplace-repin`, and `playwright-cli` must be in the
-Cursor catalog (`.cursor-plugin/marketplace.json` on karlorz/agent-skills),
-not only the Claude catalog. If the helper cannot find those names in
-`ListMarketplacePlugins` for `karlorz-agent-skills`, finish the
-karlorz-agent-skills re-pin first, then install.
+`deep-research`, `cursor-github-marketplace-repin`, and `playwright-cli`
+must be in the Cursor catalog (`.cursor-plugin/marketplace.json` on
+karlorz/agent-skills), not only the Claude catalog. If the helper cannot
+find those names in `ListMarketplacePlugins` for `karlorz-agent-skills`,
+finish the karlorz-agent-skills re-pin first, then install.
 
-`grok-search` uses MCP OAuth and does not ask for a token;
-`cursor-box-channel` may still ask for `CURSOR_BOX_MCP_TOKEN` (Cursor Plugins →
-Configure). Do not invent a token. If a token is already configured, leave it.
+`grok-search` uses MCP OAuth and does not ask for a token. Do not invent a
+token. If a token is already configured, leave it.
 
 Grok Bot **public** catalog ids (`skillwiki` `57442251`, `vault-sync`
 `57442252`, `grok-search` `57442314`) are **not** the user GitHub marketplace
@@ -176,8 +173,8 @@ the karlorz-agent-skills pin includes it in the Cursor catalog.
 
 Re-run `status.sh` until both groups print `PIN MATCHES`. Then confirm the
 KEEP plugins above are installed again (`skillwiki`, `vault-sync`,
-`grok-search`, `deep-research`, `cursor-box-channel`,
-`cursor-github-marketplace-repin`, `playwright-cli`).
+`grok-search`, `deep-research`, `cursor-github-marketplace-repin`,
+`playwright-cli`).
 
 `gitRef` is a 40-character SHA, not the tag string. For llm-wiki annotated
 tags it must equal status.sh `tag=` (tag object). The peeled `commit=` may

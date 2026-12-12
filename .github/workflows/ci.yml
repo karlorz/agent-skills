@@ -77,9 +77,6 @@ jobs:
       - name: Run grok-search Orca new-session dry-run
         run: bash scripts/test-grok-search-orca-new-session.sh --dry-run
 
-      - name: Run cursor-box-channel plugin MCP contract checks
-        run: bash scripts/test-cursor-box-channel-plugin.sh
-
       - name: Run host-backup-restore profile regression tests
         run: bash skills/host-backup-restore/tests/test-portfolio-lab-profile.sh
 

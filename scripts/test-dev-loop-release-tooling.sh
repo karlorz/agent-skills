@@ -1512,7 +1512,6 @@ run_ci_workflow_contract_checks() {
   [ -f "$ci_workflow" ] || fail ".github/workflows/ci.yml missing"
 
   assert_contains "CI runs grok-search plugin test" "$(cat "$ci_workflow")" "bash scripts/test-grok-search-plugin.sh"
-  assert_contains "CI runs cursor-box-channel plugin test" "$(cat "$ci_workflow")" "bash scripts/test-cursor-box-channel-plugin.sh"
   assert_contains "CI runs brainstorming visual companion smoke test" "$(cat "$ci_workflow")" \
     "bash skills/brainstorming/scripts/test-visual-companion.sh"
 }
