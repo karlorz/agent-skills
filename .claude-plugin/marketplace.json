@@ -378,6 +378,20 @@
       ]
     },
     {
+      "name": "approval-desk-mcp",
+      "source": "./skills/approval-desk-mcp",
+      "description": "Thin marketplace plugin for Approval Desk MCP: read pending decisions, progress, reports, connector health, and audit trails, or submit bounded proposals, supersessions, and review evidence via Streamable HTTP.",
+      "version": "0.1.0",
+      "category": "development",
+      "keywords": [
+        "mcp",
+        "approval",
+        "review",
+        "decisions",
+        "http"
+      ]
+    },
+    {
       "name": "cursor-box-channel-web",
       "source": "./skills/cursor-box-channel-web",
       "description": "Attended ChatGPT web channel skills for an independently authorized compatible hosted connector.",

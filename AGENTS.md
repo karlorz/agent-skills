@@ -12,7 +12,7 @@ Skill `description` fields are routing metadata for every skill we author, not m
 This repo works main-first:
 
 - Work on `main` by default.
-- Run `bash scripts/test-dev-loop-release-tooling.sh`, `bash scripts/test-plugin-metadata.sh`, `bash scripts/test-cursor-claude-plugin-exam.sh`, `bash scripts/test-cursor-github-marketplace-repin.sh`, and `bash scripts/test-dev-loop-preflight-inventory.sh`.
+- Run `bash scripts/test-dev-loop-release-tooling.sh`, `bash scripts/test-plugin-metadata.sh`, `bash scripts/test-cursor-claude-plugin-exam.sh`, `bash scripts/test-cursor-github-marketplace-repin.sh`, `bash scripts/test-dev-loop-preflight-inventory.sh`, and `bash scripts/test-approval-desk-mcp-plugin.sh`.
 - Push directly to `origin/main` after local verification.
 - Create a PR only if direct push conflicts, `main` moved, permissions fail, or branch protection blocks the push.
 - Tag releases only after main CI passes.

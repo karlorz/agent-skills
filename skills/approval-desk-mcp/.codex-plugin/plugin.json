@@ -1,0 +1,30 @@
+{
+  "name": "approval-desk-mcp",
+  "version": "0.1.0",
+  "description": "Call Approval Desk MCP over Streamable HTTP to read pending decisions and submit bounded proposals, supersessions, or review evidence. Never approve or execute.",
+  "author": {
+    "name": "karlorz"
+  },
+  "repository": "https://github.com/karlorz/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "approval",
+    "mcp",
+    "review",
+    "decisions",
+    "http",
+    "codex"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Approval Desk MCP",
+    "shortDescription": "Pending decisions, proposals, and review evidence",
+    "longDescription": "Streamable HTTP JSON-RPC client for Approval Desk. Set APPROVAL_DESK_URL (https://<your-approval-desk-host>/mcp) and APPROVAL_DESK_TOKEN. This Codex overlay omits mcpServers so ChatGPT GitHub import is not Desktop only. Desktop Claude/Grok/Cursor keep .mcp.json; call tools over HTTP as documented in SKILL.md. Never approve, reject, or execute.",
+    "developerName": "karlorz",
+    "category": "Productivity",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": "Call tools/list, then approval_list with view needs_decision. Inspect the JSON-RPC body, not only HTTP status. Never print the token."
+  }
+}
