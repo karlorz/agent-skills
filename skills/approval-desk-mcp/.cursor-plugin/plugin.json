@@ -1,0 +1,19 @@
+{
+  "name": "approval-desk-mcp",
+  "version": "0.1.0",
+  "description": "Call Approval Desk MCP over Streamable HTTP to read pending decisions and submit bounded proposals, supersessions, or review evidence. Never approve or execute.",
+  "author": {
+    "name": "karlorz"
+  },
+  "repository": "https://github.com/karlorz/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "approval",
+    "mcp",
+    "review",
+    "decisions",
+    "http"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json"
+}

@@ -30,6 +30,17 @@
       ]
     },
     {
+      "name": "approval-desk-mcp",
+      "source": "skills/approval-desk-mcp",
+      "description": "Call Approval Desk MCP over Streamable HTTP to read pending decisions and submit bounded proposals, supersessions, or review evidence. Never approve or execute.",
+      "category": "integrations",
+      "tags": [
+        "approval",
+        "mcp",
+        "review"
+      ]
+    },
+    {
       "name": "deep-research",
       "source": "skills/deep-research",
       "description": "Source-triaged research engine with local-first evidence, grok-search freshness checks, Context7 verification, tiered model pinning, deep-fetch, content refinement, and vault integration.",

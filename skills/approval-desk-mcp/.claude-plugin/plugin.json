@@ -1,0 +1,17 @@
+{
+  "name": "approval-desk-mcp",
+  "version": "0.1.0",
+  "description": "Thin marketplace plugin for Approval Desk MCP: read pending decisions, progress, reports, connector health, and audit trails, or submit bounded proposals, supersessions, and review evidence via Streamable HTTP.",
+  "author": {
+    "name": "karlorz"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "approval",
+    "review",
+    "decisions",
+    "http"
+  ],
+  "skills": "./skills/"
+}

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "approval-desk-mcp": {
+      "type": "http",
+      "url": "${APPROVAL_DESK_URL}",
+      "headers": {
+        "Authorization": "Bearer ${APPROVAL_DESK_TOKEN}"
+      }
+    }
+  }
+}
